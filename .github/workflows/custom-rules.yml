@@ -43,9 +43,10 @@ jobs:
           set -euo pipefail
           url="$(gh api repos/SagerNet/sing-box/releases/latest \
             --jq '.assets[] | select(.name | test("linux-amd64\\.tar\\.gz$")) | .browser_download_url' | head -n1)"
-          curl -fsSL "$url" -o /tmp/sing-box.tar.gz
-          tar -xzf /tmp/sing-box.tar.gz -C /tmp
-          sb="$(find /tmp -maxdepth 2 -type f -name sing-box | head -n1)"
+          mkdir -p /tmp/sb-bin
+          curl -fsSL "$url" -o /tmp/sb-bin/sing-box.tar.gz
+          tar -xzf /tmp/sb-bin/sing-box.tar.gz -C /tmp/sb-bin
+          sb="$(find /tmp/sb-bin -maxdepth 2 -type f -name sing-box | head -n1)"
           chmod +x "$sb"
           "$sb" version
           echo "SING_BOX_BIN=$sb" >> "$GITHUB_ENV"

@@ -587,8 +587,8 @@ def generate_markdown_kb(data: dict) -> str:
 
 
 def main(out_dir: Path | None = None) -> int:
-    dep_path = ROOT / "normalized" / "ref1nd-docs" / "deprecated.zh.md"
-    mig_path = ROOT / "normalized" / "ref1nd-docs" / "migration.zh.md"
+    dep_path = ROOT / "sources" / "ref1nd-docs" / "deprecated.zh.md"
+    mig_path = ROOT / "sources" / "ref1nd-docs" / "migration.zh.md"
     schema_path = ROOT / "normalized" / "ref1nd-docs" / "schema.json"
     sync_meta_path = ROOT / ".sync-meta.json"
     kernel_lock_path = ROOT / "kernel.lock"

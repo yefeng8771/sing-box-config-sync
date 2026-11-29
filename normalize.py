@@ -9,8 +9,8 @@ Reads JSON/JSONC files under sources/, writes canonical JSON to normalized/
   - drop dict keys whose value is null
   - sort keys, indent=2, ensure_ascii=False
 
-Non-JSON files (.srs, .md, ...) are copied through unchanged so normalized/
-mirrors the sources/ tree.
+Non-JSON files (.srs, .md, .svg, ...) are kept in sources/ only and skipped
+here to avoid duplicating binaries/docs into normalized/.
 
 Usage: python normalize.py
 pk-box is copied as-is to sources/ only: it contains intentionally illustrative
@@ -107,24 +107,22 @@ def drop_nulls(obj):
 
 
 def normalize_file(src: Path, dst: Path) -> str:
-    """Normalize one file. Returns 'json', 'copy', or raises."""
-    if src.suffix.lower() in JSON_EXTS:
-        text = src.read_text(encoding="utf-8")
-        cleaned = strip_trailing_commas(strip_comments(text))
-        obj = json.loads(cleaned)
-        obj = drop_nulls(obj)
-        # .jsonc -> .json (it is pure JSON now)
-        if dst.suffix.lower() == ".jsonc":
-            dst = dst.with_suffix(".json")
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        dst.write_text(
-            json.dumps(obj, indent=2, ensure_ascii=False, sort_keys=True) + "\n",
-            encoding="utf-8",
-        )
-        return "json"
+    """Normalize one JSON/JSONC file. Returns 'json', 'skipped', or raises."""
+    if src.suffix.lower() not in JSON_EXTS:
+        return "skipped"
+    text = src.read_text(encoding="utf-8")
+    cleaned = strip_trailing_commas(strip_comments(text))
+    obj = json.loads(cleaned)
+    obj = drop_nulls(obj)
+    # .jsonc -> .json (it is pure JSON now)
+    if dst.suffix.lower() == ".jsonc":
+        dst = dst.with_suffix(".json")
     dst.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(src, dst)
-    return "copy"
+    dst.write_text(
+        json.dumps(obj, indent=2, ensure_ascii=False, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    return "json"
 
 
 def main() -> int:
@@ -134,7 +132,7 @@ def main() -> int:
         return 1
     config = json.loads((ROOT / "sources.json").read_text(encoding="utf-8"))
     active = {item["name"] for item in config["sources"]}
-    counts = {"json": 0, "copy": 0, "failed": 0, "raw_templates": 0}
+    counts = {"json": 0, "skipped": 0, "failed": 0, "raw_templates": 0}
     with tempfile.TemporaryDirectory(prefix=".normalize-", dir=ROOT) as tmp:
         stage = Path(tmp) / "normalized"
         if DST.exists():
@@ -151,6 +149,9 @@ def main() -> int:
             if rel.parts[0] == "pk-box":
                 counts["raw_templates"] += 1
                 continue  # Upstream examples may contain non-JSON placeholders.
+            if src.suffix.lower() not in JSON_EXTS:
+                counts["skipped"] += 1
+                continue  # Non-JSON assets (.md, .srs, etc.) stay in sources/ only.
             out_rel = rel.with_suffix(".json") if rel.suffix.lower() == ".jsonc" else rel
             if out_rel in outputs:
                 counts["failed"] += 1
@@ -186,7 +187,7 @@ def main() -> int:
             if backup.exists():
                 backup.rename(DST)
             raise
-    print(f"Normalized: {counts['json']} JSON, {counts['copy']} copied; "
+    print(f"Normalized: {counts['json']} JSON, {counts['skipped']} non-JSON skipped (kept in sources/); "
           f"{counts['raw_templates']} pk-box raw template files kept in sources/ (not normalized)")
     return 0
 

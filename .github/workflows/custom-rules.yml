@@ -1,0 +1,68 @@
+name: Custom Rules Validate & Compile
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'custom/*.json'
+      - 'build/custom_rules.py'
+  pull_request:
+    paths:
+      - 'custom/*.json'
+      - 'build/custom_rules.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: custom-rules
+  cancel-in-progress: false
+
+jobs:
+  validate-and-compile:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Validate custom rule-sets & check conflicts
+        run: |
+          python -m unittest tests/test_custom_rules.py -v
+          python build/custom_rules.py
+
+      - name: Download sing-box CLI for rule-set compilation
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          url="$(gh api repos/SagerNet/sing-box/releases/latest \
+            --jq '.assets[] | select(.name | test("linux-amd64\\.tar\\.gz$")) | .browser_download_url' | head -n1)"
+          curl -fsSL "$url" -o /tmp/sing-box.tar.gz
+          tar -xzf /tmp/sing-box.tar.gz -C /tmp
+          sb="$(find /tmp -maxdepth 2 -type f -name sing-box | head -n1)"
+          chmod +x "$sb"
+          "$sb" version
+          echo "SING_BOX_BIN=$sb" >> "$GITHUB_ENV"
+
+      - name: Compile custom/*.json -> custom/*.srs
+        run: python build/custom_rules.py --compile --sing-box "$SING_BOX_BIN"
+
+      - name: Commit updated .srs files
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- custom/*.srs
+          if git diff --cached --quiet; then
+            echo 'No .srs changes.'
+            exit 0
+          fi
+          git commit -m "chore(custom): compile custom rule-sets (.srs)"
+          git push origin HEAD:refs/heads/main

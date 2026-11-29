@@ -34,14 +34,16 @@ sources/
 1. **`sources.json`** —— 声明式源清单(类型/仓库/分支/路径/目标目录/说明)。
 2. **`sync.py`** —— 同步脚本:
    - `github` 类型:用 `git clone --filter=blob:none --sparse --depth=1` 仅拉取目标子目录,复制到 `sources/<name>/`。**`path` 留空**则镜像整个分支(`sparse-checkout disable`),整仓复制到 `sources/<name>/`(自动排除上游 `.git`)。
-   - `gist` 类型:用 Gist API 拉取文件,写入 `sources/<name>/`。带 token 时若返回 401/403(如 Actions 的 `GITHUB_TOKEN` 无 gist scope)会**自动回退匿名**重试(公开 gist 匿名可读)。
+   - `gist` 类型:直接通过 `git clone --depth=1 https://gist.github.com/<gist_id>.git` 拉取公开 Gist,写入 `sources/<name>/`,彻底绕开 GitHub REST API 匿名限流。
    - 每个源的 commit / version 记录到 `.sync-meta.json`。
-   - 各源全部成功后才进入后续步骤；失败时不会提交或推送。
+   - 各源全部成功后才进入后续步骤；失败时不会提交或推送（支持单个源配置 `"optional": true` 容错）。
 3. **`.github/workflows/sync.yml`** —— GitHub Actions,每天 00:00 UTC(08:00 北京)定时触发,也可在 Actions 页手动触发(`workflow_dispatch`)。运行测试、拉取和规范化均成功后才以 `github-actions[bot]` 身份直接提交到 main；无变更则跳过。main 若在运行期间发生变更，非快进推送会失败，等待下一次运行，不强制覆盖。
 
-4. **`normalize.py`** —— 规范化支持的来源到 `normalized/`。`pk-box` 模板原样保存在 `sources/pk-box/`，不生成规范化副本：部分文件含占位符或不是有效 JSON，不能当成可直接运行的配置。其他来源出现 JSON 解析或输出冲突时任务失败，不提交部分结果；原有规范化文件保持不变。
+4. **`normalize.py`** —— 仅将支持的来源中的 JSON/JSONC 文件规范化到 `normalized/`（`.md`、`.svg`、`.srs` 等非 JSON 文件留在 `sources/`，不再重复拷贝）。`pk-box` 模板原样保存在 `sources/pk-box/`，不生成规范化副本：部分文件含占位符或不是有效 JSON，不能当成可直接运行的配置。其他来源出现 JSON 解析或输出冲突时任务失败，不提交部分结果；原有规范化文件保持不变。
 
 5. **`build/extract_kb.py` / `build/migrate.py`** —— 同步与规范化之后运行：先把上游文档与 pk-box 模板提炼成 LLM 知识库和机器可读迁移规则，再对全部上游模板跑一遍 1.15 迁移审计，三个产物（`dist/migration-rules.json`、`dist/sing-box-llm-kb.md`、`dist/template-migration-audit.json`）随同一次同步提交入库。
+
+6. **`build/custom_rules.py` / `.github/workflows/custom-rules.yml`** —— 修改 `custom/*.json` 推送到 `main` 时自动校验格式、检测 `direct`/`proxy` 规则冲突，并调用 `sing-box rule-set compile` 重新编译对应的 `custom/*.srs`。
 
 ## 构建产物与工具
 

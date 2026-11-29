@@ -76,5 +76,41 @@ class SyncTests(unittest.TestCase):
         self.assertTrue(sources['pk-box']['discover_version_dirs'])
         self.assertEqual(sync.discover_version_dirs(['beta','1.15.0-alpha.xxx','1.16.0-alpha.1','docs','1.16x']), ['1.15.0-alpha.xxx','1.16.0-alpha.1','beta'])
 
+    def test_sync_gist_uses_git_clone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = {'name': 'gist-chizi', 'type': 'gist', 'gist_id': 'deadbeef', 'dest': 'sources/gist-chizi'}
+            seen_cmds = []
+            def run(cmd, cwd=None):
+                seen_cmds.append(cmd)
+                if cmd[1] == 'clone':
+                    work = Path(cmd[-1])
+                    work.mkdir()
+                    (work / '.git').mkdir()
+                    (work / '.git' / 'HEAD').write_text('ref: refs/heads/main\n')
+                    (work / 'config.json').write_text('{"ok": true}')
+                    return ''
+                if 'rev-parse' in cmd:
+                    return '1234567890abcdef\n'
+                return ''
+            with patch.object(sync, 'ROOT', root), patch.object(sync, '_run', side_effect=run):
+                info = sync.sync_gist(src, '')
+            self.assertEqual(info['version'], '1234567890abcdef')
+            self.assertEqual(info['files'], 1)
+            self.assertTrue((root / 'sources/gist-chizi/config.json').is_file())
+            self.assertFalse((root / 'sources/gist-chizi/.git').exists())
+            self.assertIn('https://gist.github.com/deadbeef.git', seen_cmds[0])
+
+    def test_optional_source_failure_does_not_fail_sync(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config = root / 'sources.json'
+            meta = root / '.sync-meta.json'
+            config.write_text(json.dumps({'sources': [{'name': 'opt', 'type': 'gist', 'optional': True}]}))
+            meta.write_text(json.dumps({'opt': {'version': 'prev-ok'}}))
+            with patch.object(sync, 'ROOT', root), patch.object(sync, 'SOURCES_FILE', config), patch.object(sync, 'META_FILE', meta), patch.object(sync, 'sync_gist', side_effect=RuntimeError('transient')):
+                self.assertEqual(sync.main(), 0)
+                self.assertEqual(json.loads(meta.read_text())['opt']['version'], 'prev-ok')
+
 if __name__ == '__main__':
     unittest.main()

@@ -2,8 +2,9 @@
 """Multi-source sync: pull partial files from GitHub repos / Gists into sources/.
 
 Reads sources.json, fetches each source via `git` sparse-checkout (for repo
-sub-directories) or the GitHub Gist API (for gists), writes the results into
-their dest dirs, and records each source's commit/version into .sync-meta.json.
+sub-directories) or `git clone` (for public gists, avoiding REST API rate
+limits), writes the results into their dest dirs, and records each source's
+commit/version into .sync-meta.json.
 
 This script ONLY synchronizes files and metadata. It does NOT git commit — the
 CI workflow is responsible for committing validated changes to main.
@@ -15,7 +16,7 @@ Source types:
               `paths: [{"path": <path>, "dest": <dest>}]`.
               `paths` (array of {path, dest}) syncs several sub-directories
               of one repo in a single clone.
-  - "gist"  : fetch gist via API, write each file into `dest`
+  - "gist"  : clone public gist via git, copy files into `dest`
 """
 import json
 import hashlib
@@ -178,31 +179,28 @@ def sync_github(src, token):
 
 
 def sync_gist(src, token):
+    """Clone a public GitHub Gist over HTTPS git to avoid REST API rate limits."""
     gid = src["gist_id"]
     dest = ROOT / src["dest"]
-    data = json.loads(_http_get(f"https://api.github.com/gists/{gid}", token,
-                                anon_on_auth_error=True))
-    tmp = ROOT / f".tmp-{src['name']}"
-    if tmp.exists():
-        shutil.rmtree(tmp)
-    tmp.mkdir(parents=True)
-    files = data.get("files", {})
-    if not files:
-        raise RuntimeError(f"gist {gid} has no files")
-    for fname, finfo in files.items():
-        content = finfo.get("content")
-        if content is None or finfo.get("truncated"):
-            raw = _http_get(finfo["raw_url"], token, accept="text/plain",
-                            anon_on_auth_error=True)
-            (tmp / fname).write_bytes(raw)
-        else:
-            (tmp / fname).write_text(content, encoding="utf-8")
-    safe_replace(tmp, dest)
-    shutil.rmtree(tmp, ignore_errors=True)
-    version = (data.get("history") or [{}])[0].get("version", "unknown")
+    work = ROOT / f".tmp-{src['name']}"
+    if work.exists():
+        shutil.rmtree(work)
+    url = f"https://gist.github.com/{gid}.git"
+    try:
+        _run(["git", "clone", "--depth=1", url, str(work)])
+        version = _run(["git", "-C", str(work), "rev-parse", "HEAD"]).strip()
+        total_files = sum(
+            1 for p in work.rglob("*")
+            if p.is_file() and ".git" not in p.parts
+        )
+        if total_files == 0:
+            raise RuntimeError(f"gist {gid} has no files")
+        safe_replace(work, dest)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
     return {
         "type": "gist", "gist_id": gid,
-        "version": version, "files": len(files),
+        "version": version, "files": total_files,
         "url": f"https://gist.github.com/{gid}",
     }
 
@@ -265,9 +263,13 @@ def main():
                 line += "; 目录: " + ", ".join(info["version_directories"])
             summary.append(line)
         except Exception as exc:  # noqa: BLE001
-            print(f"  !! FAILED: {exc}")
-            failures += 1
-            summary.append(f"- {src['name']}: 失败（{type(exc).__name__}: {exc}）; 不提交本次同步")
+            if src.get("optional"):
+                print(f"  !! OPTIONAL SOURCE FAILED (ignored): {exc}")
+                summary.append(f"- {src['name']}: 可选源同步失败（{type(exc).__name__}: {exc}）; 保留旧版本继续")
+            else:
+                print(f"  !! FAILED: {exc}")
+                failures += 1
+                summary.append(f"- {src['name']}: 失败（{type(exc).__name__}: {exc}）; 不提交本次同步")
             # Keep prior meta unchanged so a failing source does not spuriously
             # trigger a commit (its dest files are also left untouched).
             new_meta[src["name"]] = old_meta.get(src["name"], {})

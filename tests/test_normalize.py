@@ -46,6 +46,18 @@ class NormalizationTests(unittest.TestCase):
     def test_unterminated_comment_and_no_token_join(self):
         with self.assertRaises(ValueError): normalize.strip_comments('{/* x')
         self.assertEqual(normalize.strip_comments('1/*x*/2'),'1 2')
+    def test_non_json_skipped_and_stale_non_json_removed(self):
+        self.put('repcz-tool/a.json', '{"a": 1}')
+        self.put('repcz-tool/a.srs', 'binary-bytes')
+        self.put('repcz-tool/README.md', '# docs')
+        (self.dst/'repcz-tool').mkdir(parents=True)
+        (self.dst/'repcz-tool/a.srs').write_text('old-binary')
+        (self.dst/'repcz-tool/README.md').write_text('old-doc')
+        self.assertEqual(normalize.main(), 0)
+        self.assertTrue((self.dst/'repcz-tool/a.json').is_file())
+        self.assertFalse((self.dst/'repcz-tool/a.srs').exists())
+        self.assertFalse((self.dst/'repcz-tool/README.md').exists())
+        self.assertTrue((self.src/'repcz-tool/a.srs').is_file())
     def test_missing_source_fails(self):
         self.src.rmdir(); self.assertEqual(normalize.main(),1)
 

@@ -1,6 +1,10 @@
 # 自定义规则集 (custom/)
 
-本目录存放**用户自定义**的 sing-box rule_set，**不受 `sync.py` 同步影响**（sync.py 只管理 `sources/` 下的上游镜像，不会触碰 `custom/`）。daily auto-sync 的 `git add -A` 只会纳入本目录变更，无变更则跳过 commit，绝不删除或覆盖。
+本目录存放**用户自定义**的 sing-box rule_set，**不受 `sync.py` 同步影响**（`sync.py` 与 `sync.yml` 只管理 `sources/`、`normalized/` 与知识库产物，不会触碰 `custom/`）。
+
+修改任意 `custom/*.json` 并推送到 `main` 后，[Custom Rules Validate & Compile](../.github/workflows/custom-rules.yml) 会自动执行：
+1. 校验 JSON 格式并检测 `direct-domains.json` 与 `proxy-domains.json` 是否存在域名/后缀冲突；
+2. 自动调用 `sing-box rule-set compile` 重新编译对应的 `.srs` 二进制文件并提交入库。
 
 ## 规则集
 

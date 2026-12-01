@@ -1,11 +1,6 @@
 {
   "rules": [
     {
-      "domain": [
-        "venmo.s3.amazonaws.com"
-      ]
-    },
-    {
       "domain_suffix": [
         "account-paypal.info",
         "account-paypal.net",
@@ -251,12 +246,8 @@
         "xoom.io",
         "xoom.net.cn",
         "xoom.us",
-        "xoomcom.com"
-      ]
-    },
-    {
-      "domain_keyword": [
-        "paypal"
+        "xoomcom.com",
+        "易付通.cn"
       ]
     }
   ],

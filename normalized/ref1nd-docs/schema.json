@@ -9255,18 +9255,6 @@
                 }
               ]
             },
-            "auto_redirect_tproxy_mark": {
-              "anyOf": [
-                {
-                  "maximum": 4294967295,
-                  "minimum": 0,
-                  "type": "integer"
-                },
-                {
-                  "type": "string"
-                }
-              ]
-            },
             "auto_route": {
               "type": "boolean"
             },

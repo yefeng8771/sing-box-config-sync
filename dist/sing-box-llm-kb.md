@@ -1,12 +1,12 @@
 # sing-box 跨版本演进权威知识库 (1.8 → 1.15 reF1nd-testing-next)
 
-> 文档基准：`reF1nd-testing-next` (`38dec1103d44`) | 锁定内核：`8a2881e32843` | 上游规则：`Repcz/Tool` (`1eee234ce60a`) | 模板：`pk-box` (`b8d6cbd219b0`)
+> 文档基准：`reF1nd-testing-next` (`d8e4d0530865`) | 锁定内核：`8a2881e32843` | 上游规则：`Repcz/Tool` (`1eee234ce60a`) | 模板：`pk-box` (`b8d6cbd219b0`)
 
 本知识库由 `build/extract_kb.py` 从上游官方文档 (`deprecated.zh.md`、`migration.zh.md`、`schema.json`) 与实战带注释模板 (`sources/pk-box`) 自动蒸馏生成，版本锚点取自 `.sync-meta.json` 与 `kernel.lock`，供 LLM / AI Skill / 自动化迁移器直接作为上下文使用。产物为确定性输出（不含生成时间戳），只在输入变化时更新。
 
 ## 1. 顶层 Schema 结构（1.15 唯一合法根字段）
 
-根据最新同步的 `schema.json`（共包含 111 个类型定义），合法的顶层字段为以下 15 项（表格由 `schema.json` 的 `properties` 自动生成，不手工维护）：
+根据最新同步的 `schema.json`（共包含 112 个类型定义），合法的顶层字段为以下 15 项（表格由 `schema.json` 的 `properties` 自动生成，不手工维护）：
 
 | 顶层字段 | 用途说明 | 1.14 / 1.15 关键演进注意事项 |
 | :--- | :--- | :--- |

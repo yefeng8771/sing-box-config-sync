@@ -17847,6 +17847,15 @@
       },
       "additionalProperties": false
     },
+    "OverrideEndpointOptions": {
+      "type": "object",
+      "properties": {
+        "on_demand": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
     "OverrideRealityOptions": {
       "type": "object",
       "properties": {
@@ -18116,6 +18125,9 @@
             "override_dialer": {
               "$ref": "#/$defs/OverrideDialerOptions"
             },
+            "override_endpoint": {
+              "$ref": "#/$defs/OverrideEndpointOptions"
+            },
             "override_tls": {
               "$ref": "#/$defs/OverrideTLSOptions"
             },
@@ -18162,6 +18174,9 @@
                 },
                 "override_dialer": {
                   "$ref": "#/$defs/OverrideDialerOptions"
+                },
+                "override_endpoint": {
+                  "$ref": "#/$defs/OverrideEndpointOptions"
                 },
                 "override_tls": {
                   "$ref": "#/$defs/OverrideTLSOptions"
@@ -18211,6 +18226,9 @@
                 "override_dialer": {
                   "$ref": "#/$defs/OverrideDialerOptions"
                 },
+                "override_endpoint": {
+                  "$ref": "#/$defs/OverrideEndpointOptions"
+                },
                 "override_tls": {
                   "$ref": "#/$defs/OverrideTLSOptions"
                 },
@@ -18259,6 +18277,9 @@
                 },
                 "override_dialer": {
                   "$ref": "#/$defs/OverrideDialerOptions"
+                },
+                "override_endpoint": {
+                  "$ref": "#/$defs/OverrideEndpointOptions"
                 },
                 "override_tls": {
                   "$ref": "#/$defs/OverrideTLSOptions"

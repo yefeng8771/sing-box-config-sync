@@ -159,12 +159,33 @@ Cloudflare WARP MASQUE 兼容模式（基于 HTTP/3 或 HTTP/2 的 `cf-connect-i
 sing-box generate warp-masque --accept-tos
 ```
 
-支持切换 HTTP/2（`--version 2`）、IPv6 外层端点（`--ipv6`）或 Cloudflare Zero Trust（`--jwt <token>`）：
+支持切换 HTTP/2（`--version 2`）、IPv6 外层端点（`--ipv6`）、绑定 WARP+ 许可证（`--license <key>`）或 Cloudflare Zero Trust（`--jwt <token>`，与 `--license` 互斥）：
 
 ```bash
 sing-box generate warp-masque --version 2 --accept-tos
+sing-box generate warp-masque --license <warp-plus-license> --accept-tos
 sing-box generate warp-masque --jwt <team-jwt> --name MyDevice --accept-tos
 ```
+
+默认完全无状态、不落盘凭据。传入 `--account-file <path>`（Unix 上自动以 `0600` 权限保存，Windows 上使用仅限当前用户的受保护 DACL）可保存 `device_id`、管理 `token` 与客户端私钥，便于后续复用同一设备而不消耗新设备配额：
+
+```bash
+# 首次注册并保存凭据
+sing-box generate warp-masque --account-file warp.json --accept-tos
+
+# 复用已有设备切换 HTTP/2、IPv6、绑定/更换 WARP+ 许可证或修改设备名
+sing-box generate warp-masque --account-file warp.json --version 2
+sing-box generate warp-masque --account-file warp.json --ipv6
+sing-box generate warp-masque --account-file warp.json --license <warp-plus-license> --name MyDevice
+
+# 轮换设备密钥（或将已有 WireGuard 账号文件显式切换为 MASQUE）
+sing-box generate warp-masque --account-file warp.json --re-enroll
+
+# 从 Cloudflare 注销该设备并删除本地账号文件
+sing-box generate warp-masque --account-file warp.json --delete
+```
+
+`stdout` 输出的端点配置包含客户端私钥，`--account-file` 额外保存了 Cloudflare 管理 `token`，均须妥善保管。若首次注册在创建设备后、MASQUE enroll 阶段失败，账号文件会保留已注册的初始 WireGuard 检查点，可直接运行 `sing-box generate warp-masque --account-file <path> --re-enroll` 完成切换。
 
 ### tcp_congestion_control
 

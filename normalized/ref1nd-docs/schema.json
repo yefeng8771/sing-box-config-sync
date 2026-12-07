@@ -4764,7 +4764,7 @@
             },
             "users": {
               "items": {
-                "$ref": "#/$defs/User"
+                "$ref": "#/$defs/MASQUEServerUser"
               },
               "type": "array"
             },
@@ -10660,6 +10660,31 @@
         },
         "timestamp": {
           "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "MASQUEServerUser": {
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IPAddress"
+            },
+            {
+              "items": {
+                "$ref": "#/$defs/IPAddress"
+              },
+              "type": "array"
+            }
+          ]
+        },
+        "password": {
+          "type": "string"
+        },
+        "username": {
+          "type": "string"
         }
       },
       "type": "object"

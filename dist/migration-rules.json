@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "ref1nd_docs_commit": "b3775ddaf3e866738a33f37842261ba1f3d9602f",
-    "repcz_tool_commit": "00fefebd76d34bf223c9b79dc135ea31df72629d",
+    "ref1nd_docs_commit": "6524fdf3ff8a29a17ce7dc9f67f3ce7a11256069",
+    "repcz_tool_commit": "4b76983ee0503ebd5e48303895f47f64f1f6dfe1",
     "pk_box_commit": "b8d6cbd219b06e6c9f242a85739da0a0d9b804a6",
     "kernel_commit": "8a2881e32843ef66c2cc289ca105535cf749cbbb"
   },
@@ -24,7 +24,7 @@
       "route",
       "services"
     ],
-    "definitions_count": 113,
+    "definitions_count": 114,
     "dns_server_types": [
       "dhcp",
       "fakeip",

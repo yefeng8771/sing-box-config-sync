@@ -134,6 +134,8 @@ List of IP prefixes to advertise to the server.
 
 The server will route traffic for these prefixes into this endpoint, where it is handled as inbound traffic.
 
+In Cloudflare WARP mode, `advertise_routes` is rejected when `version` is explicitly `2`. When `version` is omitted/`0` or `3`, routes are advertised on HTTP/3 sessions and skipped with a warning if the session falls back to (or starts without QUIC on) WARP HTTP/2.
+
 ### warp
 
 Cloudflare WARP MASQUE compatibility mode (`cf-connect-ip` over HTTP/3 or HTTP/2).
@@ -141,9 +143,11 @@ Cloudflare WARP MASQUE compatibility mode (`cf-connect-ip` over HTTP/3 or HTTP/2
 When `warp.enabled` is `true`:
 
 - `address` and `warp.private_key` are required. `warp.peer_public_key` is required unless `tls.insecure` is `true` or `tls.certificate_public_key_sha256` / `tls.certificate_sha256` is configured.
-- Only `version` `3` (default) and `2` are supported, and automatic version fallback is disabled.
+- Only `version` `0` (omitted, defaults to `3`), `3`, and `2` are supported; WARP never falls back to HTTP/1 or standard RFC 9484 HTTP/2.
+- When `version` is omitted/`0` or `3` and `disable_version_fallback` is `false` (default), HTTP/3 unavailability falls back to same-endpoint WARP HTTP/2 (`server`/`server_port` must accept both QUIC/UDP and WARP HTTP/2/TCP, such as Cloudflare's `.2:443` dual-protocol endpoints). Active HTTP/2 sessions stay established and probe HTTP/3 again on the next reconnect after backoff expires or upon network change. Set `disable_version_fallback` to `true` to lock to HTTP/3 only; explicit `version: 2` is locked to WARP HTTP/2 only.
+- In builds without QUIC support (`!with_quic`), omitting `version` (or setting `0`) automatically uses WARP HTTP/2 regardless of `disable_version_fallback`, while explicit `version: 3` fails with QUIC-not-included.
 - TLS is enabled automatically with default SNI `consumer-masque.cloudflareclient.com` (override via `tls.server_name`, for example `zt-masque.cloudflareclient.com` for Zero Trust). Default HTTP authority is `cloudflareaccess.com` (`cloudflareaccess.com:443` for HTTP/2) and default HTTP/3 path is `/`.
-- `username`, `password`, system TLS engines (`apple` / `windows`), `tls.reality`, `tls.utls` with HTTP/3, and `advertise_routes` with HTTP/2 are not supported.
+- `username`, `password`, system TLS engines (`apple` / `windows`), `tls.reality`, `tls.utls` when `version` is omitted/`0` or `3`, and `advertise_routes` with explicit `version: 2` are not supported.
 
 #### warp.enabled
 
@@ -194,6 +198,8 @@ sing-box generate warp-masque --account-file warp.json --delete
 ```
 
 `stdout` prints the endpoint configuration containing the client private key; the optional `--account-file` additionally stores the Cloudflare management bearer token—keep both confidential. If a fresh registration fails during MASQUE enrollment after the initial device is created, the saved account file retains the valid initial WireGuard checkpoint and can be completed with `sing-box generate warp-masque --account-file <path> --re-enroll`.
+
+Generated `--version 3` configurations explicitly emit `"version": 3` and the registration API's HTTP/3 endpoint (commonly `.1`). To enable same-endpoint HTTP/3 → HTTP/2 fallback, set `server` and `server_port` to an endpoint supporting both QUIC/UDP and WARP HTTP/2/TCP (for example `162.159.198.2` / `443` for Consumer or `162.159.197.2` / `443` for Zero Trust, printed on `stderr`); to also allow builds without QUIC support to run on WARP HTTP/2, omit `version` or set it to `0`.
 
 ### tcp_congestion_control
 

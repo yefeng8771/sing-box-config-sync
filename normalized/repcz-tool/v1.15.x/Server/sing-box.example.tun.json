@@ -53,6 +53,35 @@
     ],
     "strategy": "prefer_ipv4"
   },
+  "endpoints": [
+    {
+      "address": [
+        "172.19.0.1/30",
+        "fdfe:dcba:9877::1/126"
+      ],
+      "idle_timeout": "5m",
+      "keep_alive_period": "30s",
+      "listen": "::",
+      "listen_port": 53443,
+      "mtu": 1280,
+      "system": false,
+      "tag": "masque-in",
+      "tcp_fast_open": true,
+      "tls": {
+        "certificate_provider": "ip_cert",
+        "enabled": true,
+        "server_name": "your_server_ip"
+      },
+      "type": "masque-server",
+      "udp_timeout": "5m",
+      "users": [
+        {
+          "password": "",
+          "username": "singbox"
+        }
+      ]
+    }
+  ],
   "experimental": {
     "cache_file": {
       "enabled": true,
@@ -162,7 +191,8 @@
           "anytls-in",
           "hy2-in",
           "snell-in",
-          "tun"
+          "tun",
+          "masque-in"
         ]
       },
       {

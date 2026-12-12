@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "ref1nd_docs_commit": "3db891767370a1fc29801e1c45c986025ad3a299",
-    "repcz_tool_commit": "126335aa5c948a970a80a54e18aa1e2290984e4e",
+    "ref1nd_docs_commit": "3f050d99c60d6355ac249374c7113d6bdfc9a77c",
+    "repcz_tool_commit": "c30fbe26e69f95216f45e70e3ea4da628fd9e820",
     "pk_box_commit": "b8d6cbd219b06e6c9f242a85739da0a0d9b804a6",
     "kernel_commit": "8a2881e32843ef66c2cc289ca105535cf749cbbb"
   },
@@ -24,7 +24,7 @@
       "route",
       "services"
     ],
-    "definitions_count": 114,
+    "definitions_count": 116,
     "dns_server_types": [
       "dhcp",
       "fakeip",
@@ -32,6 +32,7 @@
       "h3",
       "hosts",
       "https",
+      "ikev2",
       "local",
       "mdns",
       "openconnect",
@@ -90,6 +91,8 @@
       "vmess"
     ],
     "endpoint_types": [
+      "ikev2-client",
+      "ikev2-server",
       "masque-client",
       "masque-server",
       "openconnect",

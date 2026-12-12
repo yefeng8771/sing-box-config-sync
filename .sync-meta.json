@@ -3,7 +3,7 @@
     "type": "github",
     "repo": "Repcz/Tool",
     "branch": "X",
-    "commit": "126335aa5c948a970a80a54e18aa1e2290984e4e",
+    "commit": "c30fbe26e69f95216f45e70e3ea4da628fd9e820",
     "files": 145,
     "url": "https://github.com/Repcz/Tool/tree/X",
     "path": "sing-box"
@@ -34,8 +34,8 @@
     "type": "github",
     "repo": "reF1nd/sing-box",
     "branch": "reF1nd-testing-next",
-    "commit": "3db891767370a1fc29801e1c45c986025ad3a299",
-    "files": 318,
+    "commit": "3f050d99c60d6355ac249374c7113d6bdfc9a77c",
+    "files": 324,
     "url": "https://github.com/reF1nd/sing-box/tree/reF1nd-testing-next",
     "path": "docs"
   }

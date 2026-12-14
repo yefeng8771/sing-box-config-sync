@@ -131,6 +131,8 @@
     "beta/1.14.0-beta.7.json": "jsonc-syntax-ok",
     "beta/1.14.0-beta.8.json": "jsonc-syntax-ok",
     "beta/1.14.0-beta.9.json": "jsonc-syntax-ok",
+    "beta/1.15.0-beta-xxx/1.15.0-beta-1.json": "jsonc-syntax-ok",
+    "beta/1.15.0-beta-xxx/abc.zip": "not-json",
     "beta/注释/1.14.0-beta.13.json": "jsonc-syntax-ok",
     "beta/注释/1.14.0-beta.2.json": "jsonc-syntax-ok",
     "beta/注释/1.14.0-beta.2深度版.json": "jsonc-syntax-ok",

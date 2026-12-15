@@ -1,9 +1,9 @@
 {
   "metadata": {
     "ref1nd_docs_commit": "9199e4dae8c7e05fe924cf70d4774d98a7732807",
-    "repcz_tool_commit": "7258dda58b67945a283178a449fe722332dd75e7",
+    "repcz_tool_commit": "269623f5f81a2ff00fc58d9daa1af0cc5e623d8e",
     "pk_box_commit": "36c23500896da97f400cd68c16b42a6184cb72a7",
-    "kernel_commit": "8a2881e32843ef66c2cc289ca105535cf749cbbb"
+    "kernel_commit": "9199e4dae8c7e05fe924cf70d4774d98a7732807"
   },
   "schema_summary": {
     "schema_id": "https://raw.githubusercontent.com/reF1nd/sing-box/reF1nd-testing/docs/schema.json",
